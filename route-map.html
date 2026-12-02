@@ -1,0 +1,262 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#191919">
+    <title>Story Routes — The Last Tab</title>
+    <meta name="description" content="Explore every text passage, film scene, choice, and ending in The Last Tab.">
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body class="experience-page route-map-page">
+    <header class="site-header">
+      <a class="wordmark" href="index.html">THE LAST TAB</a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a href="index.html#story">The story</a>
+        <a href="index.html#characters">The four</a>
+      </nav>
+      <a class="header-cta" href="film.html">Start reading <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="experience-main route-main">
+      <div class="page-kicker"><a href="index.html">THE LAST TAB</a><span>STORY ROUTES</span></div>
+      <section class="route-intro">
+        <p class="eyebrow">The whole story, laid out</p>
+        <h1>One night.<br><em>Every way through.</em></h1>
+        <p>Follow the filmed scenes, read the accounts, and see where each decision leads. The paths rejoin, split, and finish in eight possible endings.</p>
+      </section>
+
+      <div class="route-key" aria-label="Route map key">
+        <span><i class="key-film" aria-hidden="true"></i> FILM SCENE</span>
+        <span><i class="key-text" aria-hidden="true"></i> TEXT PASSAGE</span>
+        <span><i class="key-choice" aria-hidden="true"></i> READER CHOICE</span>
+        <span><i class="key-ending" aria-hidden="true"></i> ENDING</span>
+      </div>
+
+      <div class="route-flow">
+        <section class="route-stage" aria-labelledby="route-opening">
+          <div class="route-stage-heading">
+            <p class="eyebrow">The opening</p>
+            <h2 id="route-opening">Set the scene</h2>
+          </div>
+          <div class="route-linear">
+            <a class="route-node route-text" href="story.html?chapter=01">
+              <span class="route-type">TEXT</span>
+              <strong>The place they agreed on</strong>
+              <small>Txt 01 · Wolf's fallback garage</small>
+            </a>
+            <span class="route-connector" aria-hidden="true">↓</span>
+            <a class="route-node route-film" href="film.html?clip=F01&next=02">
+              <span class="route-type">FILM · F01</span>
+              <strong>Three versions</strong>
+              <small>Shared garage scene</small>
+            </a>
+            <span class="route-connector" aria-hidden="true">↓</span>
+            <a class="route-node route-text" href="story.html?chapter=02">
+              <span class="route-type">TEXT</span>
+              <strong>Before anybody tells it</strong>
+              <small>Txt 02 · Choose the first account</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="route-stage" aria-labelledby="route-act-one">
+          <div class="route-stage-heading">
+            <p class="eyebrow">Act one</p>
+            <h2 id="route-act-one">Everybody has an explanation</h2>
+          </div>
+          <div class="route-branch-label">D1 · CHOOSE ONE ACCOUNT</div>
+          <div class="route-grid route-grid-three">
+            <a class="route-node route-text" href="story.html?chapter=apple">
+              <span class="route-type">ACCOUNT · APPLE</span>
+              <strong>What’s Going On</strong>
+              <small>A1–A3 · Three passages</small>
+            </a>
+            <a class="route-node route-text" href="story.html?chapter=lemon">
+              <span class="route-type">ACCOUNT · LEMON</span>
+              <strong>Only a Fool Would Say That</strong>
+              <small>L1–L3 · Three passages</small>
+            </a>
+            <a class="route-node route-text" href="story.html?chapter=oranges">
+              <span class="route-type">ACCOUNT · ORANGES</span>
+              <strong>Walk On By</strong>
+              <small>O1–O3 · Three passages</small>
+            </a>
+          </div>
+          <p class="route-rejoin">Each account leads to the F02 garage scene, then rejoins at D2.</p>
+          <div class="route-branch-label">D2 · DECIDE WHAT APPLE DOES NEXT</div>
+          <div class="route-grid route-grid-three">
+            <a class="route-node route-text" href="story.html?chapter=23&first=apple">
+              <span class="route-type">CONTINUE</span>
+              <strong>Peaches arrives</strong>
+              <small>Txt 23 · Go to the next act</small>
+            </a>
+            <a class="route-node route-choice" href="story.html?chapter=r1&first=apple">
+              <span class="route-type">THREATEN LEMON</span>
+              <strong>Back down or stand firm</strong>
+              <small>R1 → Txt 23 or E4</small>
+            </a>
+            <a class="route-node route-ending" href="story.html?chapter=e7">
+              <span class="route-type">LEAVE</span>
+              <strong>No More Stories</strong>
+              <small>E7 · Early ending</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="route-stage" aria-labelledby="route-act-two">
+          <div class="route-stage-heading">
+            <p class="eyebrow">Act two</p>
+            <h2 id="route-act-two">The person they left out</h2>
+          </div>
+          <a class="route-node route-text route-node-single" href="story.html?chapter=23&first=apple">
+            <span class="route-type">TEXT · TXT 23</span>
+            <strong>A fourth voice</strong>
+            <small>Peaches arrives. Listen or accuse.</small>
+          </a>
+          <div class="route-grid route-grid-two">
+            <div class="route-branch">
+              <a class="route-node route-text" href="story.html?chapter=second-round&first=apple">
+                <span class="route-type">LISTEN</span>
+                <strong>Let Peaches explain</strong>
+                <small>Peaches’ account is available in this round.</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <a class="route-node route-choice" href="story.html?chapter=second-round&first=apple">
+                <span class="route-type">D4 · SECOND ACCOUNT</span>
+                <strong>Choose a different voice</strong>
+                <small>Any of the four except the first speaker</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <a class="route-node route-film" href="film.html?clip=F03&next=24">
+                <span class="route-type">FILM · F03</span>
+                <strong>The garage after account two</strong>
+                <small>Then continue to Txt 24</small>
+              </a>
+            </div>
+            <div class="route-branch">
+              <a class="route-node route-choice" href="story.html?chapter=r2&first=apple">
+                <span class="route-type">ACCUSE PEACHES</span>
+                <strong>Make the accusation</strong>
+                <small>R2 · Decide whether she gets to explain</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <div class="route-grid route-grid-two route-grid-nested">
+                <a class="route-node route-text" href="story.html?chapter=second-round&first=apple">
+                  <span class="route-type">LISTEN</span>
+                  <strong>Return to D4</strong>
+                  <small>Let Peaches explain</small>
+                </a>
+                <a class="route-node route-ending" href="story.html?chapter=e5">
+                  <span class="route-type">FIRE</span>
+                  <strong>The Answer She Never Gives</strong>
+                  <small>E5 · Stand-off ending</small>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="route-rejoin">After the second account, all paths continue to Txt 24, then Txt 25.</div>
+          <div class="route-linear">
+            <a class="route-node route-text" href="story.html?chapter=24">
+              <span class="route-type">TEXT · TXT 24</span>
+              <strong>The message above the message</strong>
+              <small>Lemon’s offer to Wolf is revealed</small>
+            </a>
+          </div>
+        </section>
+
+        <section class="route-stage" aria-labelledby="route-act-three">
+          <div class="route-stage-heading">
+            <p class="eyebrow">Act three</p>
+            <h2 id="route-act-three">What leaves the room</h2>
+          </div>
+          <a class="route-node route-text route-node-single" href="story.html?chapter=25">
+            <span class="route-type">TEXT · TXT 25</span>
+            <strong>Enough to choose</strong>
+            <small>D5 · Decide what to do about the offer</small>
+          </a>
+          <div class="route-grid route-grid-four">
+            <div class="route-branch">
+              <a class="route-node route-choice" href="story.html?chapter=26">
+                <span class="route-type">BACK THE DEAL</span>
+                <strong>The price of agreement</strong>
+                <small>Txt 26 · Confirm or reconsider</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <a class="route-node route-film" href="film.html?clip=F04A&ending=e1">
+                <span class="route-type">FILM · F04A</span>
+                <strong>Confirm the handover</strong>
+                <small>Leads to E1</small>
+              </a>
+              <a class="route-subchoice" href="story.html?chapter=27">Reconsider → Txt 27</a>
+            </div>
+            <div class="route-branch">
+              <a class="route-node route-choice" href="story.html?chapter=27">
+                <span class="route-type">EXPOSE THE OFFER</span>
+                <strong>No private version</strong>
+                <small>Txt 27 · Choose how to respond</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <a class="route-node route-film" href="film.html?clip=F04B&ending=e2">
+                <span class="route-type">FILM · F04B</span>
+                <strong>Let Peaches leave</strong>
+                <small>Leads to E2</small>
+              </a>
+              <a class="route-subchoice" href="story.html?chapter=e8">Send the offer to Camila → E8</a>
+              <a class="route-subchoice" href="story.html?chapter=28">Demand a refusal → Txt 28</a>
+            </div>
+            <div class="route-branch">
+              <a class="route-node route-choice" href="story.html?chapter=28">
+                <span class="route-type">DEMAND REFUSAL</span>
+                <strong>A refusal has to be his</strong>
+                <small>Txt 28 · Lemon decides</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <a class="route-node route-film" href="film.html?clip=F04C&ending=e3">
+                <span class="route-type">FILM · F04C</span>
+                <strong>Lemon sends his refusal</strong>
+                <small>Leads to E3</small>
+              </a>
+            </div>
+            <div class="route-branch">
+              <a class="route-node route-choice" href="story.html?chapter=r3">
+                <span class="route-type">THREATEN LEMON</span>
+                <strong>R3 · A last warning</strong>
+                <small>Lower the weapon or fire</small>
+              </a>
+              <span class="route-connector" aria-hidden="true">↓</span>
+              <div class="route-grid route-grid-two route-grid-nested">
+                <a class="route-node route-text" href="story.html?chapter=27">
+                  <span class="route-type">LOWER IT</span>
+                  <strong>Return to Txt 27</strong>
+                </a>
+                <a class="route-node route-ending" href="story.html?chapter=e6">
+                  <span class="route-type">FIRE</span>
+                  <strong>The New Boss</strong>
+                  <small>E6 · Stand-off ending</small>
+                </a>
+              </div>
+            </div>
+          </div>
+          <div class="route-rejoin">The stand-off branches end in death. Every ending can restart the story.</div>
+          <div class="route-grid route-grid-four route-ending-list">
+            <a class="route-node route-ending" href="story.html?chapter=e1"><span class="route-type">ENDING · E1</span><strong>The Clean Name</strong><small>Film ending F04A</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e2"><span class="route-type">ENDING · E2</span><strong>Nobody Follows</strong><small>Film ending F04B</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e3"><span class="route-type">ENDING · E3</span><strong>The Bill Stays Open</strong><small>Film ending F04C</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e4"><span class="route-type">ENDING · E4</span><strong>The Last Word</strong><small>Stand-off</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e5"><span class="route-type">ENDING · E5</span><strong>The Answer She Never Gives</strong><small>Stand-off</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e6"><span class="route-type">ENDING · E6</span><strong>The New Boss</strong><small>Stand-off</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e7"><span class="route-type">ENDING · E7</span><strong>No More Stories</strong><small>Early departure</small></a>
+            <a class="route-node route-ending" href="story.html?chapter=e8"><span class="route-type">ENDING · E8</span><strong>Keep the Receipt</strong><small>Send the offer to Camila</small></a>
+          </div>
+        </section>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <a class="wordmark" href="index.html">THE LAST TAB</a>
+      <a class="footer-map-link" href="index.html#story">Back to the story overview <span aria-hidden="true">↗</span></a>
+      <a href="film.html">START THE STORY ↑</a>
+    </footer>
+  </body>
+</html>
