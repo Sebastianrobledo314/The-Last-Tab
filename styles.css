@@ -135,9 +135,23 @@ a:focus-visible {
   top: 111px;
   right: var(--page-inset);
   left: var(--page-inset);
-  color: var(--muted);
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  padding: 11px 14px;
+  border-left: 2px solid var(--accent);
+  background: rgba(41, 41, 41, 0.8);
+  color: var(--paper-dim);
+  font-size: 11px;
+  letter-spacing: 0.02em;
+  line-height: 1.45;
+}
+
+.hero-topline strong {
+  flex: 0 0 auto;
+  color: var(--accent);
   font-size: 9px;
-  letter-spacing: 0.19em;
+  letter-spacing: 0.12em;
 }
 
 .hero-title-wrap {
@@ -1415,7 +1429,11 @@ a.route-node:hover {
     top: 88px;
     right: var(--page-inset);
     left: var(--page-inset);
-    font-size: 7px;
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+    padding: 9px 11px;
+    font-size: 10px;
   }
 
   .hero-title-wrap .eyebrow {
