@@ -7,7 +7,7 @@
     <title>The Last Tab — An Open Branching Narrative</title>
     <meta
       name="description"
-      content="A cinematic, open branching narrative told through film, testimony, and choice."
+      content="A complete text-first crime story with two chosen accounts, meaningful choices, and eight endings."
     >
     <link rel="stylesheet" href="styles.css">
     <script src="story-content.js" defer></script>
@@ -20,9 +20,9 @@
       </a>
       <nav class="main-nav" aria-label="Main navigation">
         <a href="#story">The story</a>
-        <a href="#characters">The four</a>
+        <a href="#characters">Character files</a>
       </nav>
-      <a class="header-cta" href="film.html">Enter the story <span aria-hidden="true">↗</span></a>
+      <a class="header-cta" href="story.html?chapter=01">Enter the story <span aria-hidden="true">↗</span></a>
     </header>
 
     <main id="top">
@@ -34,7 +34,7 @@
           <p class="eyebrow">One night. Four accounts. No clean exit.</p>
           <h1 id="hero-title">The Last<br><em>Tab.</em></h1>
           <p class="hero-deck">A story of four versions and one night that won't stay buried.</p>
-          <a class="hero-entry" href="film.html">Enter the story <span aria-hidden="true">↗</span></a>
+          <a class="hero-entry" href="story.html?chapter=01">Enter the story <span aria-hidden="true">↗</span></a>
         </div>
 
         <div class="hero-footer">
@@ -45,6 +45,7 @@
               <a href="#lemon">Lemon</a>
               <a href="#oranges">Oranges</a>
               <a href="#peaches">Peaches</a>
+              <a href="#camila">Camila &amp; Wolf</a>
             </div>
           </div>
           <a class="round-link" href="#story" aria-label="Scroll to story information">
@@ -63,7 +64,7 @@
         <div class="story-columns">
           <div class="story-lead">
             <p class="dropcap">After a wedding job collapses, four mercenaries trade conflicting stories in an underground garage—until one secretly offers another to their boss. Choose whose account to hear and decide whether the next betrayal is obeyed, exposed or stopped.</p>
-            <p class="draft-note">The story is told through short written passages, four personal accounts, and the consequences of the reader's choices. The filmed material stays in the garage; the wedding, memories, and events outside it remain in text.</p>
+            <p class="draft-note">This is a complete text experience. Choose two different accounts, question what they conceal, and decide what Apple does with Lemon’s offer. Optional character profiles return to the passage you left; the story stands on its own in text.</p>
           </div>
           <div class="act-list" aria-label="Story structure">
             <article class="act-row">
@@ -76,37 +77,41 @@
             </article>
             <article class="act-row">
               <span class="act-number">III</span>
-              <div><h3>What leaves the room</h3><p>Choose what happens after the truth.</p></div>
+              <div><h3>Three main paths</h3><p>Obey, separate, or leave together. Five shorter exits reveal other consequences.</p></div>
             </article>
           </div>
         </div>
       </section>
 
       <section class="characters-section section-pad" id="characters" aria-labelledby="characters-title">
-        <div class="section-kicker"><span>THE FOUR</span><span>CHARACTER FILES</span></div>
+        <div class="section-kicker"><span>THE PEOPLE IN THE STORY</span><span>OPTIONAL CHARACTER FILES</span></div>
         <div class="characters-heading">
           <div>
             <p class="eyebrow">No portraits. Only evidence.</p>
             <h2 id="characters-title">Who was<br><em>there?</em></h2>
           </div>
-          <p class="character-intro">Each frame is reserved for a still from your film. Select a file to open its background notes.</p>
+          <p class="character-intro">Open any profile for background notes. These optional pages do not advance the story.</p>
         </div>
         <div class="character-grid">
           <button class="character-card" id="apple" type="button" data-character="apple" aria-haspopup="dialog">
-            <span class="still-slot"><span>FILM STILL / APPLE</span><span class="still-plus" aria-hidden="true">+</span></span>
+            <span class="still-slot"><span>PROFILE / APPLE</span><span class="still-plus" aria-hidden="true">+</span></span>
             <span class="character-card-caption"><span><strong>Apple</strong></span><span class="card-arrow" aria-hidden="true">↗</span></span>
           </button>
           <button class="character-card" id="lemon" type="button" data-character="lemon" aria-haspopup="dialog">
-            <span class="still-slot"><span>FILM STILL / LEMON</span><span class="still-plus" aria-hidden="true">+</span></span>
+            <span class="still-slot"><span>PROFILE / LEMON</span><span class="still-plus" aria-hidden="true">+</span></span>
             <span class="character-card-caption"><span><strong>Lemon</strong></span><span class="card-arrow" aria-hidden="true">↗</span></span>
           </button>
           <button class="character-card" id="oranges" type="button" data-character="oranges" aria-haspopup="dialog">
-            <span class="still-slot"><span>FILM STILL / ORANGES</span><span class="still-plus" aria-hidden="true">+</span></span>
+            <span class="still-slot"><span>PROFILE / ORANGES</span><span class="still-plus" aria-hidden="true">+</span></span>
             <span class="character-card-caption"><span><strong>Oranges</strong></span><span class="card-arrow" aria-hidden="true">↗</span></span>
           </button>
           <button class="character-card" id="peaches" type="button" data-character="peaches" aria-haspopup="dialog">
-            <span class="still-slot"><span>FILM STILL / PEACHES</span><span class="still-plus" aria-hidden="true">+</span></span>
+            <span class="still-slot"><span>PROFILE / PEACHES</span><span class="still-plus" aria-hidden="true">+</span></span>
             <span class="character-card-caption"><span><strong>Peaches</strong></span><span class="card-arrow" aria-hidden="true">↗</span></span>
+          </button>
+          <button class="character-card" id="camila" type="button" data-character="camila" aria-haspopup="dialog">
+            <span class="still-slot"><span>CHARACTER FILE / CAMILA + WOLF</span><span class="still-plus" aria-hidden="true">+</span></span>
+            <span class="character-card-caption"><span><strong>Camila &amp; Wolf</strong></span><span class="card-arrow" aria-hidden="true">↗</span></span>
           </button>
         </div>
       </section>
@@ -115,7 +120,7 @@
 
     <footer class="site-footer">
       <a class="wordmark" href="#top"><span>THE LAST TAB</span></a>
-      <a class="footer-map-link" href="route-map.html">A story still in the making <span aria-hidden="true">↗</span></a>
+      <a class="footer-map-link" href="route-map.html">Explore all eight endings <span aria-hidden="true">↗</span></a>
       <a href="#top">BACK TO THE BEGINNING ↑</a>
     </footer>
 

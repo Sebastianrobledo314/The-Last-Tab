@@ -1,11 +1,4 @@
 const dialog = document.querySelector("#detail-dialog");
-const profilePassages = {
-  apple: "a1",
-  lemon: "l1",
-  oranges: "o1",
-  peaches: "p1",
-};
-
 if (dialog) {
   const dialogEyebrow = document.querySelector("#dialog-eyebrow");
   const dialogTitle = document.querySelector("#dialog-title");
@@ -15,13 +8,13 @@ if (dialog) {
     const name = card.dataset.character;
     card.addEventListener("click", () => {
       const properName = name[0].toUpperCase() + name.slice(1);
-      const passage = window.storyDraft.passages.find((item) => item.id === profilePassages[name]);
-      if (!passage) {
-        throw new Error(`Character account for ${properName} is missing from story-content.js.`);
+      const profile = window.storyDraft.profiles[name];
+      if (!profile) {
+        throw new Error(`Character profile for ${properName} is missing from story-content.js.`);
       }
-      dialogEyebrow.textContent = `ACCOUNT EXCERPT — ${properName.toUpperCase()}`;
-      dialogTitle.textContent = properName;
-      dialogCopy.textContent = passage.paragraphs[0];
+      dialogEyebrow.textContent = "OPTIONAL CHARACTER PROFILE";
+      dialogTitle.textContent = name === "camila" ? "Camila and Wolf" : properName;
+      dialogCopy.textContent = profile;
       dialog.showModal();
     });
   });

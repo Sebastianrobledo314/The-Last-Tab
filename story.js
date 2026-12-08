@@ -1,36 +1,43 @@
 const passages = new Map(window.storyDraft.passages.map((passage) => [passage.id, passage]));
 const params = new URLSearchParams(window.location.search);
 const chapter = params.get("chapter") || "01";
-const firstAccount = params.get("first") || "";
 const chapterLabel = document.querySelector("#chapter-label");
 const chapterTitle = document.querySelector("#chapter-title");
 const storyCopy = document.querySelector("#story-copy");
 const storyChoices = document.querySelector("#story-choices");
-const accountIds = {
-  apple: ["a1", "a2", "a3"],
-  lemon: ["l1", "l2", "l3"],
-  oranges: ["o1", "o2", "o3"],
-  peaches: ["p1", "p2", "p3"],
+const speakers = ["apple", "lemon", "oranges", "peaches"];
+const accountStarts = { apple: "03", lemon: "08", oranges: "13", peaches: "18" };
+const accountQuestions = { apple: "05", lemon: "10", oranges: "15", peaches: "20" };
+const accountNames = { apple: "Apple", lemon: "Lemon", oranges: "Oranges", peaches: "Peaches" };
+const accountEndings = {
+  "06": ["apple", "pressed"],
+  "07": ["apple", "heard"],
+  "11": ["lemon", "pressed"],
+  "12": ["lemon", "heard"],
+  "16": ["oranges", "pressed"],
+  "17": ["oranges", "heard"],
+  "21": ["peaches", "pressed"],
+  "22": ["peaches", "heard"],
 };
-const accountNames = Object.keys(accountIds);
-const accountQuestionPrompts = {
-  apple: ["Press Apple about access to the case", "Ask why he hid the loss"],
-  lemon: ["Press Lemon about choosing the alcove", "Ask what he feared"],
-  oranges: ["Press Oranges about abandoning the corridor", "Ask what frightened him"],
-  peaches: ["Press Peaches about giving Camila the date", "Ask what she wants now"],
-};
-const endings = [
-  { id: "e1" },
-  { id: "e2" },
-  { id: "e3" },
-  { id: "e4" },
-  { id: "e5" },
-  { id: "e6" },
-  { id: "e7" },
-  { id: "e8" },
-];
+const trackedKeys = ["first", "second", "round", "tone-apple", "tone-lemon", "tone-oranges", "tone-peaches"];
+const checkpointKey = "the-last-tab-checkpoint";
 
-function addChoice(label, href, detail, isDanger = false) {
+if (chapter === "01") sessionStorage.removeItem(checkpointKey);
+
+function storyUrl(nextChapter, changes = {}) {
+  const nextParams = new URLSearchParams();
+  trackedKeys.forEach((key) => {
+    if (params.has(key)) nextParams.set(key, params.get(key));
+  });
+  Object.entries(changes).forEach(([key, value]) => {
+    if (value === null) nextParams.delete(key);
+    else nextParams.set(key, value);
+  });
+  nextParams.set("chapter", nextChapter);
+  return `story.html?${nextParams.toString()}`;
+}
+
+function addChoice(label, href, detail = "", isDanger = false, checkpoint = "") {
   const link = document.createElement("a");
   link.className = `story-choice${isDanger ? " story-choice-danger" : ""}`;
   link.href = href;
@@ -48,7 +55,18 @@ function addChoice(label, href, detail, isDanger = false) {
   arrow.setAttribute("aria-hidden", "true");
   arrow.textContent = "↗";
   link.append(title, note, arrow);
+
+  if (checkpoint) {
+    link.addEventListener("click", () => {
+      sessionStorage.setItem(checkpointKey, storyUrl(checkpoint));
+    });
+  }
   storyChoices.append(link);
+  return link;
+}
+
+function addStoryChoice(label, nextChapter, detail = "", isDanger = false, changes = {}, checkpoint = "") {
+  addChoice(label, storyUrl(nextChapter, changes), detail, isDanger, checkpoint);
 }
 
 function displayPassage(id) {
@@ -69,8 +87,9 @@ function displayPassage(id) {
   });
 }
 
-function displayPassages(ids) {
-  ids.forEach(displayPassage);
+function displayShared(id, label, title) {
+  setHeader(label, title);
+  displayPassage(id);
 }
 
 function setHeader(label, title) {
@@ -78,141 +97,195 @@ function setHeader(label, title) {
   chapterTitle.textContent = title;
 }
 
-function currentAccountUrl(account, isSecond = false) {
-  const query = new URLSearchParams({ chapter: account });
-  if (firstAccount) query.set("first", firstAccount);
-  if (isSecond) query.set("second", account);
-  return `story.html?${query}`;
+function profileHref(name) {
+  const back = new URLSearchParams(params);
+  back.set("chapter", chapter);
+  const profileParams = new URLSearchParams({
+    chapter: "profile",
+    name,
+    return: back.toString(),
+  });
+  return `story.html?${profileParams.toString()}`;
 }
 
-function showAccountChoices(excluded = "", isSecond = false) {
-  accountNames
-    .filter((name) => name !== excluded)
-    .forEach((name) => addChoice(
-      name[0].toUpperCase() + name.slice(1),
-      currentAccountUrl(name, isSecond),
-      "Read this character's account",
-    ));
+function addProfileChoice(name) {
+  const label = name === "camila" ? "Camila and Wolf" : accountNames[name];
+  const possessive = name === "oranges" ? "Oranges’ background" : `${label}’s background`;
+  addChoice(`Read ${possessive}`, profileHref(name), "Optional character profile");
 }
 
-function showEmphasisChoices(account, continueHref) {
-  const [firstPrompt, secondPrompt] = accountQuestionPrompts[account];
-  addChoice(firstPrompt, continueHref, "Emphasize this question");
-  addChoice(secondPrompt, continueHref, "Emphasize this question");
+function displayProfile() {
+  const name = params.get("name");
+  const profile = window.storyDraft.profiles[name];
+  if (!profile) {
+    throw new Error(`Character profile "${name}" is missing from story-content.js.`);
+  }
+  const title = name === "camila" ? "Camila and Wolf" : accountNames[name];
+  setHeader("OPTIONAL CHARACTER PROFILE", title);
+  const paragraph = document.createElement("p");
+  paragraph.textContent = profile;
+  storyCopy.append(paragraph);
+
+  const returnParams = new URLSearchParams(params.get("return") || "");
+  const returnChapter = returnParams.get("chapter");
+  if (!returnChapter || returnChapter === "profile") {
+    throw new Error("The character profile is missing its return passage.");
+  }
+  addChoice("Return to the passage", `story.html?${returnParams.toString()}`, "Continue where you left off");
+}
+
+function accountComplete(id) {
+  const [speaker, tone] = accountEndings[id];
+  const destination = params.get("round") === "2" ? "24" : "33";
+  addStoryChoice(
+    params.get("round") === "2" ? "Continue to the shared passage" : "Continue",
+    destination,
+    params.get("round") === "2" ? "Go to the ambulance admission" : "Finish this account",
+    false,
+    { [`tone-${speaker}`]: tone },
+  );
+}
+
+function displayAccount(id) {
+  const speaker = speakers.find((name) => window.storyDraft.accounts[name].includes(id));
+  if (!speaker) throw new Error(`Passage "${id}" is not part of a character account.`);
+  const name = accountNames[speaker];
+  const accountIds = window.storyDraft.accounts[speaker];
+  const passageIndex = accountIds.indexOf(id);
+  setHeader(`${params.get("round") === "2" ? "SECOND" : "FIRST"} ACCOUNT · ${name.toUpperCase()}`, name);
+  displayPassage(id);
+
+  if (id === accountQuestions[speaker]) {
+    const toneChanges = (tone) => ({ [`tone-${speaker}`]: tone });
+    const questions = {
+      apple: ["Press him: who could reach the case?", "Give him room: why didn’t he report it?"],
+      lemon: ["Press him: whose decision was the alcove?", "Give him room: what was he trying to prevent?"],
+      oranges: ["Press him: did he leave his post?", "Give him room: what frightened him?"],
+      peaches: ["Press her: did she send Camila to the wedding?", "Give her room: what does she want now?"],
+    }[speaker];
+    addStoryChoice(questions[0], accountIds[passageIndex + 1], "Press for a fact", false, toneChanges("pressed"));
+    addStoryChoice(questions[1], accountIds[passageIndex + 2], "Ask what was behind the choice", false, toneChanges("heard"));
+    return;
+  }
+
+  if (accountEndings[id]) {
+    accountComplete(id);
+    return;
+  }
+
+  if (passageIndex + 1 < accountIds.length) {
+    addStoryChoice("Continue", accountIds[passageIndex + 1], "Read the next part of this account");
+  }
+  if (passageIndex === 0) addProfileChoice(speaker);
+}
+
+function addSpeakerChoices(excluded = "", secondRound = false) {
+  speakers
+    .filter((name) => name !== excluded && (secondRound || name !== "peaches"))
+    .forEach((name) => {
+      const updates = secondRound
+        ? { second: name, round: "2" }
+        : { first: name, second: null, round: "1", "tone-apple": null, "tone-lemon": null, "tone-oranges": null, "tone-peaches": null };
+      addStoryChoice(
+        accountNames[name],
+        accountStarts[name],
+        "Hear this account",
+        false,
+        updates,
+      );
+    });
+}
+
+function displayCallbacks() {
+  [params.get("first"), params.get("second")].forEach((name) => {
+    const tone = params.get(`tone-${name}`);
+    const text = window.storyDraft.callbacks[`${name}-${tone}`];
+    if (!text) return;
+    const paragraph = document.createElement("p");
+    paragraph.className = "account-callback";
+    paragraph.textContent = text;
+    storyCopy.append(paragraph);
+  });
 }
 
 function displayEnding(id) {
-  const ending = endings.find((item) => item.id === id);
-  const passage = passages.get(id);
-  if (!ending || !passage) {
-    throw new Error(`Ending "${id}" is missing from the narrative draft.`);
-  }
-  const isStandoff = ["e4", "e5", "e6"].includes(id);
-  setHeader(
-    isStandoff ? "STAND-OFF — ENDS IN DEATH" : "ENDING",
-    passage.title,
-  );
+  setHeader("ENDING", passages.get(id)?.title || id.toUpperCase());
   displayPassage(id);
-  addChoice("Start again", "film.html", "Return to the opening scene");
-  addChoice("Return to the final choice", "story.html?chapter=25", "Choose another path");
+  addStoryChoice("Continue to replay", "32", "Choose what to revisit");
 }
 
-function showAccount(account, isSecond) {
-  const ids = accountIds[account];
-  if (!ids) {
-    throw new Error(`Unknown account "${account}".`);
-  }
-  const properName = account[0].toUpperCase() + account.slice(1);
-  setHeader(
-    `${isSecond ? "SECOND ACCOUNT" : "FIRST ACCOUNT"} — ${properName.toUpperCase()}`,
-    `${properName}'s account`,
-  );
-  displayPassages(ids);
-
-  const clipQuery = new URLSearchParams({
-    clip: isSecond ? "F03" : "F02",
-    next: isSecond ? "24" : "d2",
-    ...(isSecond ? { first: firstAccount, second: account } : { first: account }),
-  });
-  const destination = `film.html?${clipQuery}`;
-  showEmphasisChoices(account, destination);
-}
-
-function displayShared(id, label, title) {
-  const passage = passages.get(id);
-  if (!passage) {
-    throw new Error(`Shared passage "${id}" is missing from story-content.js.`);
-  }
-  setHeader(label, title);
-  displayPassage(id);
-}
-
-if (chapter === "01") {
-  displayShared("01", "ACT I — THE PLACE THEY AGREED ON", "The place they agreed on");
-  addChoice("Watch the garage scene", "film.html?clip=F01&next=02", "Watch F01 before the accounts begin");
+if (chapter === "profile") {
+  displayProfile();
+} else if (window.storyDraft.accounts.apple.includes(chapter)
+  || window.storyDraft.accounts.lemon.includes(chapter)
+  || window.storyDraft.accounts.oranges.includes(chapter)
+  || window.storyDraft.accounts.peaches.includes(chapter)) {
+  displayAccount(chapter);
+} else if (chapter === "01") {
+  displayShared("01", "ACT I · FIRST ACCOUNT", "Everybody has an explanation");
+  addStoryChoice("Continue", "02", "Enter the garage");
 } else if (chapter === "02") {
-  displayShared("02", "ACT I — BEFORE ANYBODY TELLS IT", "Before anybody tells it");
-  showAccountChoices("peaches");
-} else if (accountIds[chapter]) {
-  const isSecond = Boolean(params.get("second"));
-  showAccount(chapter, isSecond);
+  displayShared("02", "ACT I · FIRST ACCOUNT", "Who gets the floor?");
+  addSpeakerChoices();
+} else if (chapter === "33") {
+  displayShared("33", "ACT I · FIRST ACCOUNT", "Before the next account");
+  addStoryChoice("Listen", "23", "Continue to Peaches’ arrival");
+  addStoryChoice("Leave", "e7", "End the story early", false, {}, "33");
+  addStoryChoice("Confront Lemon", "34", "A warning and a chance to step back", false);
+} else if (chapter === "34") {
+  displayShared("34", "ACT I · A CONFRONTATION", "A warning is still a way back");
+  addStoryChoice("Step back", "23", "Continue to Peaches’ arrival");
+  addStoryChoice("Shove Lemon", "e4", "Risk seriously hurting him", true, {}, "34");
 } else if (chapter === "23") {
-  displayShared("23", "ACT II — THE PERSON THEY LEFT OUT", "A fourth voice");
-  const accountQuery = new URLSearchParams({ chapter: "second-round", first: firstAccount });
-  addChoice("Listen to Peaches", `story.html?${accountQuery}`, "Let her explain before choosing");
-  const accusationQuery = new URLSearchParams({ chapter: "r2", first: firstAccount });
-  addChoice("Accuse her at gunpoint", `story.html?${accusationQuery}`, "The accusation changes the room", true);
-} else if (chapter === "r2") {
-  setHeader("THE ROOM TURNS", "Peaches asks to explain");
-  storyCopy.textContent = "The draft branches here. Decide whether Apple listens or fires before Peaches can explain.";
-  const accountQuery = new URLSearchParams({ chapter: "second-round", first: firstAccount });
-  addChoice("Let her explain", `story.html?${accountQuery}`, "Return to the account choice");
-  addChoice("Fire before she explains", "story.html?chapter=e5", "Reach the stand-off ending", true);
-} else if (chapter === "second-round") {
-  setHeader("ACT II — CHOOSE A SECOND ACCOUNT", "Whose version comes next?");
-  showAccountChoices(firstAccount, true);
+  displayShared("23", "ACT II · ARRIVAL AND SECOND ACCOUNT", "A different three");
+  addStoryChoice("Hear another", "36", "Choose a different speaker");
+  addStoryChoice("Accuse Peaches", "35", "Challenge her before she speaks");
+} else if (chapter === "35") {
+  displayShared("35", "ACT II · BEFORE SHE ANSWERS", "Before she answers");
+  addStoryChoice("Let her speak", "36", "Choose a different speaker");
+  addStoryChoice("Follow and restrain her", "37", "A dangerous struggle on the ramp", true);
+} else if (chapter === "37") {
+  displayShared("37", "ACT II · RELEASE OR RESTRAIN", "Let go");
+  addStoryChoice("Release her", "36", "Choose a different speaker");
+  addStoryChoice("Keep restraining her", "e5", "Risk a serious fall", true, {}, "37");
+} else if (chapter === "36") {
+  displayShared("36", "ACT II · SECOND ACCOUNT", "Choose the second account");
+  addSpeakerChoices(params.get("first") || "", true);
 } else if (chapter === "24") {
-  displayShared("24", "ACT II — THE MESSAGE ABOVE THE MESSAGE", "The message above the message");
-  addChoice("Continue to the final decision", "story.html?chapter=25", "Move into Act III");
-} else if (chapter === "d2") {
-  setHeader("ACT I — THE FIRST ACCOUNT IS HEARD", "What happens next?");
-  storyCopy.textContent = "The account is over. Apple can continue, threaten Lemon, or leave before Peaches arrives.";
-  const continueQuery = new URLSearchParams({ chapter: "23", first: firstAccount });
-  const threatQuery = new URLSearchParams({ chapter: "r1", first: firstAccount });
-  const leaveQuery = new URLSearchParams({ chapter: "e7", first: firstAccount });
-  addChoice("Continue to the garage conversation", `story.html?${continueQuery}`, "Peaches is about to arrive");
-  addChoice("Threaten Lemon", `story.html?${threatQuery}`, "Raise the weapon", true);
-  addChoice("Leave the garage", `story.html?${leaveQuery}`, "End this account early");
-} else if (chapter === "r1") {
-  setHeader("A WARNING", "Lemon may fire");
-  storyCopy.textContent = "Lemon warns Apple that he may fire. Apple can back down or maintain the threat.";
-  const returnQuery = new URLSearchParams({ chapter: "23", first: firstAccount });
-  addChoice("Back down", `story.html?${returnQuery}`, "Return to the garage conversation");
-  addChoice("Maintain the threat", "story.html?chapter=e4", "Reach the stand-off ending", true);
+  displayShared("24", "ACT II · THE OFFER", "The message above the message");
+  addStoryChoice("Continue", "25", "Choose what Apple does with the offer");
 } else if (chapter === "25") {
-  displayShared("25", "ACT III — WHAT LEAVES THE ROOM", "Enough to choose");
-  addChoice("Back Lemon's deal", "story.html?chapter=26", "Accept the handover");
-  addChoice("Expose the offer", "story.html?chapter=27", "Read Lemon's message aloud");
-  addChoice("Demand that Lemon refuse", "story.html?chapter=28", "Make the refusal his choice");
-  addChoice("Threaten Lemon", "story.html?chapter=r3", "Raise the weapon", true);
+  displayShared("25", "ACT III · THE DECISION", "Two accounts, one decision");
+  displayCallbacks();
+  addStoryChoice("Back Lemon’s deal", "26", "Consider the handover");
+  addStoryChoice("Expose the offer", "27", "Show the exchange to the others");
+  addStoryChoice("Ask Lemon to refuse Wolf", "28", "Let the refusal be his choice");
+  addStoryChoice("Confront Lemon", "38", "A warning and a chance to step back");
 } else if (chapter === "26") {
-  displayShared("26", "ACT III — THE PRICE OF AGREEMENT", "The price of agreement");
-  addChoice("Confirm the handover", "film.html?clip=F04A&ending=e1", "Continue to the filmed ending");
-  addChoice("Reconsider the deal", "story.html?chapter=27", "Return to the offer");
+  displayShared("26", "ACT III · BACK THE DEAL", "The price of agreement");
+  addStoryChoice("Confirm the handover", "29", "Peaches is handed over to Wolf", true, {}, "26");
+  addStoryChoice("Reconsider", "27", "Expose the offer instead");
 } else if (chapter === "27") {
-  displayShared("27", "ACT III — NO PRIVATE VERSION", "No private version");
-  addChoice("Let Peaches leave", "film.html?clip=F04B&ending=e2", "Continue to the filmed ending");
-  addChoice("Send the exact offer to Camila", "story.html?chapter=e8", "Keep the receipt");
-  addChoice("Demand that Lemon refuse", "story.html?chapter=28", "Return to the final demand");
+  displayShared("27", "ACT III · EXPOSE THE OFFER", "No private version");
+  addStoryChoice("Let Peaches leave", "30", "The crew separates", false, {}, "27");
+  addStoryChoice("Give Lemon a chance to refuse", "28", "Ask him to withdraw the offer");
+  addStoryChoice("Save and send the proof", "e8", "Keep the exact exchange", false, {}, "27");
 } else if (chapter === "28") {
-  displayShared("28", "ACT III — A REFUSAL HAS TO BE HIS", "A refusal has to be his");
-  addChoice("Lemon sends his refusal", "film.html?clip=F04C&ending=e3", "Continue to the filmed ending");
-} else if (chapter === "r3") {
-  setHeader("THE LAST WARNING", "Lemon raises his gun");
-  storyCopy.textContent = "The draft gives Apple one last chance to lower his weapon. What happens next depends on that choice.";
-  addChoice("Lower the weapon", "story.html?chapter=27", "Rejoin the exposed offer");
-  addChoice("Keep the threat", "story.html?chapter=e6", "Reach the stand-off ending", true);
-} else if (endings.some((ending) => ending.id === chapter)) {
+  displayShared("28", "ACT III · REFUSAL", "A refusal has to be his");
+  addStoryChoice("Accept Peaches’ terms", "31", "Leave together without following Camila", false, {}, "28");
+  addStoryChoice("Separate instead", "30", "End the partnership", false, {}, "28");
+} else if (chapter === "38") {
+  displayShared("38", "ACT III · CONFRONTATION", "Punishment is not an answer");
+  addStoryChoice("Step back", "27", "Expose the offer and let the others choose");
+  addStoryChoice("Attack Lemon", "e6", "Risk fatally injuring him", true, {}, "38");
+} else if (chapter === "32") {
+  displayShared("32", "REPLAY · CHARACTER PROFILES", "Another version of the night");
+  const checkpoint = sessionStorage.getItem(checkpointKey);
+  if (checkpoint) addChoice("Revisit the saved decision", checkpoint, "Return to the choice before the ending");
+  const restartChoice = addChoice("Start again", "story.html?chapter=01", "Return to the garage and reset this run");
+  restartChoice.addEventListener("click", () => sessionStorage.removeItem(checkpointKey));
+  Object.keys(window.storyDraft.profiles).forEach(addProfileChoice);
+} else if (["29", "30", "31", "e4", "e5", "e6", "e7", "e8"].includes(chapter)) {
   displayEnding(chapter);
 } else {
   throw new Error(`Unknown story chapter "${chapter}".`);
